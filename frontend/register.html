@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — Eventora</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0b0f1a;
+  --surface: #131929;
+  --border: rgba(255,255,255,0.07);
+  --accent: #e8a44a;
+  --accent2: #c46b2d;
+  --text: #f0ece4;
+  --muted: #7a8399;
+  --input-bg: #0e1420;
+  --glow: rgba(232, 164, 74, 0.15);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  width: 100%;
+  max-width: 450px;
+  padding: 3rem;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  margin-bottom: 1.5rem;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.2rem;
+}
+
+input {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  padding: 0.9rem;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+
+button {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 12px;
+  color: #0b0f1a;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: #1a2235;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  font-size: 0.85rem;
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>Create Account</h1>
+  <p class="subtitle">Register to start managing your events.</p>
+
+  <div class="form-group">
+    <input type="text" id="full_name" placeholder="Full Name">
+  </div>
+
+  <div class="form-group">
+    <input type="email" id="email" placeholder="Email">
+  </div>
+
+  <div class="form-group">
+    <input type="password" id="password" placeholder="Password">
+  </div>
+
+  <div class="form-group">
+    <input type="text" id="phone_number" placeholder="Phone Number">
+  </div>
+
+  <button onclick="register()">Register</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.innerText = msg;
+  t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 3000);
+}
+
+function register() {
+  const data = {
+    full_name: document.getElementById("full_name").value,
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value,
+    phone_number: document.getElementById("phone_number").value
+  };
+
+  fetch("../backend/register.php", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  })
+  .then(res => res.json())
+  .then(data => {
+    showToast(data.msg);
+    if(data.status === "success") {
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 1500);
+    }
+  })
+  .catch(() => {
+    showToast("Something went wrong.");
+  });
+}
+</script>
+
+</body>
+</html>
