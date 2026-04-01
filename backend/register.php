@@ -1,40 +1,57 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// Set JSON header
 header('Content-Type: application/json');
 
-$conn = new mysqli("localhost", "root", "", "event_calendar");
+// Hide PHP warnings from breaking JSON output
+error_reporting(E_ALL);
+ini_set('display_errors', 0);
 
-if ($conn->connect_error) {
-    echo json_encode(["status"=>"error","msg"=>"DB connection failed"]);
-    exit;
-}
+try {
+    // Connect to database
+    $conn = new mysqli("localhost", "root", "", "event_calendars");
+    if ($conn->connect_error) {
+        throw new Exception("DB connection failed: " . $conn->connect_error);
+    }
 
-$data = json_decode(file_get_contents("php://input"), true);
+    // Get JSON data from frontend
+    $data = json_decode(file_get_contents("php://input"), true);
+    if (!$data) throw new Exception("No data received");
 
-if (!$data) {
-    echo json_encode(["status"=>"error","msg"=>"No data received"]);
-    exit;
-}
+    // Extract fields
+    $name = trim($data['full_name'] ?? '');
+    $email = trim($data['email'] ?? '');
+    $password = $data['password'] ?? '';
+    $phone = trim($data['phone_number'] ?? '');
 
-$name = $data['full_name'] ?? '';
-$email = $data['email'] ?? '';
-$password = $data['password'] ?? '';
-$phone = $data['phone_number'] ?? '';
+    // Check required fields
+    if (!$name || !$email || !$password) throw new Exception("Missing required fields");
 
-if (!$name || !$email || !$password) {
-    echo json_encode(["status"=>"error","msg"=>"Missing fields"]);
-    exit;
-}
+    // Hash password
+    $hashed = password_hash($password, PASSWORD_DEFAULT);
 
-$hashed = password_hash($password, PASSWORD_DEFAULT);
+    // Default role
+    $role = "user";
 
-$stmt = $conn->prepare("INSERT INTO Users (full_name, email, password, phone_number) VALUES (?, ?, ?, ?)");
-$stmt->bind_param("ssss", $name, $email, $hashed, $phone);
+    // Prepare SQL insert
+    $stmt = $conn->prepare("INSERT INTO Users (full_name, email, password, role, phone_number) VALUES (?, ?, ?, ?, ?)");
+    if (!$stmt) throw new Exception("Prepare failed: " . $conn->error);
 
-if ($stmt->execute()) {
-    echo json_encode(["status"=>"success","msg"=>"Account created"]);
-} else {
-    echo json_encode(["status"=>"error","msg"=>"Email already exists"]);
+    $stmt->bind_param("sssss", $name, $email, $hashed, $role, $phone);
+
+    // Execute statement
+    if ($stmt->execute()) {
+        echo json_encode(["status" => "success", "msg" => "Account created successfully"]);
+    } else {
+        // Likely duplicate email
+        echo json_encode(["status" => "error", "msg" => "Email already exists"]);
+    }
+
+    // Close connections
+    $stmt->close();
+    $conn->close();
+
+} catch (Exception $e) {
+    // Catch any errors and return JSON
+    echo json_encode(["status" => "error", "msg" => $e->getMessage()]);
 }
 ?>

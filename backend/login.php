@@ -2,7 +2,7 @@
 header('Content-Type: application/json');
 
 $host = "localhost";
-$db   = "event_calendar"; // your database name
+$db   = "event_calendars"; // your database name
 $user = "root";           // XAMPP default
 $pass = "";               // XAMPP default empty
 $charset = "utf8mb4";

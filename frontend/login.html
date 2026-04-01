@@ -261,18 +261,28 @@ function login() {
 
   btn.classList.add('loading');
 
-  // Mock fetch for demonstration
-  setTimeout(() => {
+  // REAL fetch request to login.php
+  fetch("../backend/login.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password })
+  })
+  .then(res => res.json())
+  .then(result => {
     btn.classList.remove('loading');
-    if(email === "test@example.com" && password === "123456") {
-      showToast("Login successful!", "success");
+    if (result.status === "success") {
+      showToast(result.msg, "success");
       setTimeout(() => { window.location.href = "index.html"; }, 1500);
     } else {
-      showToast("Invalid credentials.", "error");
+      showToast(result.msg, "error");
     }
-  }, 1000);
+  })
+  .catch(err => {
+    btn.classList.remove('loading');
+    console.error(err);
+    showToast("Server error. Try again.", "error");
+  });
 }
 </script>
-
 </body>
 </html>

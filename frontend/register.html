@@ -142,12 +142,22 @@ function register() {
     phone_number: document.getElementById("phone_number").value
   };
 
+  // Validation
+  if (!data.full_name || !data.email || !data.password) {
+    showToast("Please fill all required fields");
+    return;
+  }
+
   fetch("../backend/register.php", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify(data)
   })
-  .then(res => res.json())
+  .then(async res => {
+    const text = await res.text();
+    console.log(text); // See errors in console
+    return JSON.parse(text);
+  })
   .then(data => {
     showToast(data.msg);
     if(data.status === "success") {
@@ -156,11 +166,11 @@ function register() {
       }, 1500);
     }
   })
-  .catch(() => {
-    showToast("Something went wrong.");
+  .catch(err => {
+    console.error(err);
+    showToast("Server error");
   });
 }
 </script>
-
 </body>
 </html>
